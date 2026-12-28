@@ -297,7 +297,8 @@ $("apall").onclick=function(){applyAll(true)};$("apa").onclick=function(){applyA
 </script><style>
 #acc{display:block;width:100%;border:0}
 #yearbar{flex-basis:100%;width:100%;text-align:center;background:linear-gradient(90deg,#b91c1c,#f59e0b,#b91c1c);border-radius:12px;padding:7px}
-#yearbar label{color:#fff;font-size:24px;font-weight:800;text-shadow:0 2px 4px #0006}#yearbar select{font-size:24px;font-weight:800;color:#7f1d1d;background:#fffbe8;border:3px solid #fff;border-radius:10px;padding:2px 14px;margin-left:10px;cursor:pointer}
+#yearbar{margin:10px 0}#yearbar label{color:#fff;font-size:34px;font-weight:800;text-shadow:0 2px 4px #0006}#yearbar select{font-size:34px;font-weight:800;color:#7f1d1d;background:#fffbe8;border:3px solid #fff;border-radius:10px;padding:2px 14px;margin-left:10px;cursor:pointer}
+@media screen{.ysm{text-align:center;margin:8px 0;font-size:18px;font-weight:700}.ysm select{font-size:18px;font-weight:700;padding:3px 10px;margin-left:8px;border:2px solid #b91c1c;border-radius:8px}}
 input[data-f=opening]{font-family:'Kantipur Math',Kalimati,'Noto Sans Devanagari',sans-serif!important}
 .sig .sb{align-items:center!important;text-align:center}
 input[data-f=nameEn],input[data-f=addrEn],input[data-f=account],input[data-f=pan],input[data-f=opening],input[data-f=accountant],select[data-f=fy]{font-family:'Times New Roman','Liberation Serif',Tinos,serif!important}
@@ -330,15 +331,18 @@ var lg=document.getElementById('lg');
 // fiscal year: one selector for every tab; each year keeps its own salary data
 var SHARED=['sch','logo','users','usel','years','cur','v2'];
 function fyN(t){var m=String(t||'').replace(/[०-९]/g,function(d){return d.charCodeAt(0)-2406}).match(/2[01]\d\d/);return m?m[0]+'/'+String(+m[0]+1).slice(1):''}
-var yb=document.createElement('div');yb.id='yearbar';yb.innerHTML='<label>📅 आर्थिक वर्ष <select id="yearsel">'+Array.from({length:18},function(_,i){var y=(2083+i)+'/'+String(2084+i).slice(1);return '<option value="'+y+'">'+y.replace(/\d/g,function(d){return String.fromCharCode(2406+ +d)})+'</option>'}).join('')+'</select></label>';bar.appendChild(yb);
+var yb=document.createElement('div');yb.id='yearbar';yb.innerHTML='<label>📅 आर्थिक वर्ष <select id="yearsel">'+Array.from({length:18},function(_,i){var y=(2083+i)+'/'+String(2084+i).slice(1);return '<option value="'+y+'">'+y.replace(/\d/g,function(d){return String.fromCharCode(2406+ +d)})+'</option>'}).join('')+'</select></label>';(document.querySelector('#v0 .wrap')||document.getElementById('v0')).prepend(yb);
+var db=document.createElement('button');db.textContent='🏠 ड्यासबोर्ड';db.setAttribute('data-v','0');db.onclick=function(){show(0)};bar.prepend(db);
 var ys=yb.querySelector('select');
-function ensureYear(){S.sch=S.sch||{};if(!S.cur){S.cur=fyN(S.sch.fy)||'2083/084'}S.sch.fy=S.cur;ys.value=S.cur}
+// a smaller copy of the selector on the salary, staff and sheet tabs
+var extra=['v1','v2','v3'].map(function(id){var v=document.getElementById(id),d=document.createElement('div');d.className='ysm no-print';d.innerHTML='<label>आर्थिक वर्ष <select>'+ys.innerHTML+'</select></label>';(v.querySelector('.wrap')||v).prepend(d);var x=d.querySelector('select');x.onchange=function(){ys.value=x.value;ys.onchange()};return x});
+function ensureYear(){S.sch=S.sch||{};if(!S.cur){S.cur=fyN(S.sch.fy)||'2083/084'}S.sch.fy=S.cur;ys.value=S.cur;extra.forEach(function(x){x.value=S.cur})}
 function own(){return Object.keys(S).filter(function(k){return SHARED.indexOf(k)<0})}
 ys.onchange=function(){var y=ys.value,old=S.cur,snap={};if(y==old)return;
  S.years=S.years||{};own().forEach(function(k){snap[k]=S[k]});S.years[old]=JSON.parse(JSON.stringify(snap));
  var src=S.years[y];if(!src){var keys=Object.keys(S.years).sort();src=S.years[keys.filter(function(k){return k<y}).pop()||keys[0]]}
  src=JSON.parse(JSON.stringify(src));own().forEach(function(k){delete S[k]});Object.keys(src).forEach(function(k){S[k]=src[k]});
- delete S.years[y];S.cur=y;S.sch.fy=y;save();syncM();rSal();
+ delete S.years[y];S.cur=y;S.sch.fy=y;extra.forEach(function(x){x.value=y});save();syncM();rSal();
  var v=document.querySelector('.view.show');if(v)show(+v.id.slice(1));
  if(f&&f.contentWindow.yearChanged)f.contentWindow.yearChanged()};
 // digits in the previous balance box are typed in Nepali

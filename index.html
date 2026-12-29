@@ -186,7 +186,7 @@ function onEdit(e,final){var t=e.target,sc=t.dataset&&t.dataset.s;if(!sc)return;
 var v=t.type=="checkbox"?t.checked:t.value,i=t.dataset.i,k=t.dataset.f;
 if(sc=="m"){S.m=Math.min(12,Math.max(1,parseInt(v)||1));S.st.forEach(function(s){});save();if(final){syncM();var cur=document.querySelector(".view.show");if(cur.id=="v2")rSt();if(cur.id=="v3")rBr()}return}
 if(sc=="mn"){S.mn=v;save();return}
-if(sc=="sch"){S.sch=S.sch||{};S.sch[k]=v;save();return}
+if(sc=="sch"){if(k=="name"||k=="nameEn"){t.value=(S.sch||{})[k]||"";return}S.sch=S.sch||{};S.sch[k]=v;save();return}
 if(sc=="fest"){S.fest=v;save();if(final){var cu=document.querySelector(".view.show");if(cu.id=="v2")rSt();if(cu.id=="v3")rBr()}return}
 if(sc=="hm"){S.hm=v;save();return}
 if(sc=="sal"){S.sal[i][k]=v;save();if(final)rSal();else renum();return}
@@ -403,7 +403,7 @@ var BSD={2079:[31,31,32,31,31,31,30,29,30,29,30,30],2080:[31,32,31,32,31,30,30,3
 function ne(t){return String(t).replace(/[0-9]/g,function(d){return String.fromCharCode(2406+ +d)})}
 function bs(ad){var d=Math.round((Date.parse(ad)-Date.parse('2022-11-06'))/864e5),y=2079,m=6,day=20+d;while(BSD[y]&&day>BSD[y][m]){day-=BSD[y][m];if(++m>11){m=0;y++}}return y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+day).slice(-2)}
 // columns to be posted to the accounting ledger: tick all, then finalise
-var COL=[['L','प्राप्त तलब भत्ता'],['M','क.सं. कोष कट्टी','KSK Contribution'],['N','ना.ल. कोष कट्टी','NLK Contribution'],['Q','सा. सु. कर कट्टी','Sa.Su.Kar.'],['R','बचत वृद्धि कोष कट्टी','KBB Contribution'],['S','पेश्की'],['U','बैंक डिपोजिट']];
+var COL=[['L','प्राप्त तलब भत्ता'],['M','क.सं. कोष कट्टी','KSK Contribution'],['N','ना.ल. कोष कट्टी','NLK Contribution'],['Q','सा. सु. कर कट्टी','Social Security Tax'],['R','बचत वृद्धि कोष कट्टी','KBB Contribution'],['S','पेश्की'],['U','बैंक डिपोजिट']];
 var EN=['Baisakh','Jestha','Asar','Shrawan','Bhadra','Asoj','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'];
 var tick={},tickFor='',posting=false;
 var box=document.createElement('div');box.className='no-print';box.id='ticks';note.after(box);
@@ -421,7 +421,8 @@ function entries(key){var t=totalsOf(),local=(S.sch.localEn||'').trim(),date=bs(
  function add(kind,desc,party,amount,voucher){if(amount)list.push({kind:kind,data:{date:date,voucher:voucher||'',desc:desc,party:party,amount:amount,remarks:'Bharpai',fy:S.cur,src:key}})}
  add('income','Salary of '+period(),local,t.L);
  add('income','Advance Recovery','Employees',t.S);
- COL.forEach(function(c){if(c[2])add('expense',c[2],'Employees',t[c[0]],tick[c[0]])});
+ add('expense','Salary adjusted against advance','Employees',t.S);
+ COL.forEach(function(c){if(c[2])add('expense',c[2],{M:'KSK Office',N:'NLK Office',Q:'Inland Revenue Office',R:'NLK Office'}[c[0]],t[c[0]],tick[c[0]])});
  add('expense','Salary of '+period(),'Employees',t.U,tick.U);return list}
 function accounts(){make();return new Promise(function(ok,no){var n=0;(function wait(){var w=f&&f.contentWindow;if(w&&w.ready&&w.ready())return ok(w);if(++n>60)return no(new Error('Accounting खुलेन। इन्टरनेट र SQL सेटअप जाँच्नुहोस्।'));setTimeout(wait,250)})()})}
 // balance carried from the ledger, shown in school details
@@ -430,7 +431,7 @@ function setOpening(value,carried){S.sch=S.sch||{};S.carried=carried;var text=ca
 window.setOpening=setOpening;
 var rSch0=rSch;rSch=function(){rSch0();var x=document.querySelector('input[data-f=opening]');if(x){x.disabled=!!S.carried;x.title=S.carried?'अघिल्लो वर्षको लेजरबाट':''}};
 document.addEventListener('input',function(e){if(e.target.dataset&&e.target.dataset.f=='opening'){S.sch=S.sch||{};S.sch.base=e.target.value;save()}});
-var rSch1=rSch;rSch=function(){rSch1();['name','nameEn'].forEach(function(k){var x=document.querySelector('[data-f='+k+']');if(x){x.disabled=true;x.title='विद्यालयको नाम Master Admin ले मात्र परिवर्तन गर्न सक्छ'}})};
+var rSch1=rSch;rSch=function(){rSch1();['name','nameEn'].forEach(function(k){var x=document.querySelector('#schf [data-f='+k+']');if(x){x.disabled=true;x.readOnly=true;x.title='विद्यालयको नाम Master Admin ले मात्र परिवर्तन गर्न सक्छ'}})};
 function make(){if(!f){f=document.createElement('iframe');f.id='acc';f.title='Accounting';f.style.display='none';f.srcdoc=APP;bar.after(f)}}
 function views(){return document.querySelectorAll('.view')}
 function hide(){if(f)f.style.display='none';b.classList.remove('on')}

@@ -77,12 +77,16 @@ input{border:0;background:none;color:#000;width:auto!important;text-align:center
 <div class="view" id="v4"><div class="wrap"><h3>विद्यालय विवरण</h3>
 <div id="schf" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px"></div>
 <div style="margin-top:14px"><b>विद्यालयको लोगो</b><br><img id="logoP" alt="" style="height:80px;display:none;margin:8px 0;background:#fff;padding:2px;border:1px solid var(--bd)"><br><button id="logoB">Logo अपलोड</button> <button class="alt" id="logoDel">Logo हटाउनुहोस्</button><input type="file" id="logoIn" accept="image/*" hidden></div></div></div>
-<div class="ov show" id="lg" style="background:var(--bg)"><div class="box"><b>सामुदायिक विद्यालय तलबी भर्पाइ तथा लेखा</b><input id="lid" data-rd="1" placeholder="School ID"><div id="pwwrap"><input type="password" id="lpw" data-rd="1" placeholder="Password"><button type="button" id="eye" aria-label="Show password">👁</button></div><button id="lgo">Login</button><a href="#" id="fgt" style="font-size:12px;color:var(--pri2)">Forgot password? (Master Admin)</a><small id="lmsg"></small><small style="opacity:.6"></small></div></div>
+<div class="ov show" id="lg" style="background:var(--bg)"><div class="box"><b>सामुदायिक विद्यालय तलबी भर्पाइ तथा लेखा</b><input id="lid" data-rd="1" placeholder="School ID"><div id="pwwrap"><input type="password" id="lpw" data-rd="1" placeholder="Password"><button type="button" id="eye" aria-label="Show password">👁</button></div><button id="lgo">Login</button><a href="#" id="fgt" style="font-size:12px;color:var(--pri2)">Forgot password?</a><small id="lmsg"></small><small style="opacity:.6"></small></div></div>
 <script>document.getElementById('eye').onclick=function(){var p=document.getElementById('lpw'),s=p.type=='password';p.type=s?'text':'password';this.textContent=s?'🙈':'👁';this.setAttribute('aria-label',s?'Hide password':'Show password')};</script>
 <div id="adm" class="wrap" style="display:none"><h3>Master Admin</h3><div class="bar"><button data-a="s">Schools</button><button data-a="r">Overview Report</button><button id="gsal">Master Salary Details</button><button id="apa">Apply Master Salary to ALL Schools</button><button class="alt" id="apb">Change Password</button><button class="alt" id="alo">Logout</button></div>
 <div id="as"><div class="bar"><input id="aid" data-rd="1" placeholder="School ID"><input id="anm" placeholder="School name (नेपाली)"><input id="anmE" placeholder="School name (English)"><input id="aad" placeholder="Address"><input id="apw" data-rd="1" placeholder="Password"><button id="asv">Add / Save</button><button class="alt" id="acl">Clear</button></div><table><thead><tr><th>ID</th><th>Name</th><th>Address</th><th>Password</th><th>Status</th><th>Actions</th></tr></thead><tbody id="atb"></tbody></table></div><div id="ar" style="display:none"></div></div>
 <div class="ov" id="cp"><div class="box"><b>Change Password</b><input type="password" id="c0" data-rd="1" placeholder="Current password"><input type="password" id="c1" data-rd="1" placeholder="New password"><input type="password" id="c2" data-rd="1" placeholder="Re-enter new password"><div><button id="cpok">Change Password</button> <button class="alt" id="cpx">Cancel</button></div><small id="cpm"></small></div></div>
-<div class="ov" id="fp"><div class="box"><b>Forgot Password (Master Admin)</b><input id="f0" data-rd="1" placeholder="Registered phone number"><input type="password" id="f3" data-rd="1" placeholder="Secret code (any one of three)"><input type="password" id="f1" data-rd="1" placeholder="New password"><input type="password" id="f2" data-rd="1" placeholder="Re-enter new password"><div><button id="fpok">Change Password</button> <button class="alt" id="fpx">Cancel</button></div><small id="fpm"></small></div></div>
+<div class="ov" id="fp"><div class="box"><b>Forgot Password</b>
+<p style="margin:4px 0;font-weight:700">School Users must contact your master admin for password recovery or reset.</p>
+<input id="f0" data-rd="1" placeholder="Registered mobile number"><input type="password" id="f3" data-rd="1" placeholder="Secret code (any one of three)"><button type="button" id="fpv">Verify</button>
+<div id="fpn" style="display:none;flex-direction:column;gap:8px"><input type="password" id="f1" data-rd="1" placeholder="New password"><input type="password" id="f2" data-rd="1" placeholder="Re-enter new password"><button type="button" id="fpok">Change Password</button></div>
+<button type="button" class="alt" id="fpx">Cancel</button><small id="fpm"></small></div></div>
 <div id="toast" class="no-print" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:8px 16px;border-radius:20px;display:none;z-index:20"></div>
 <div class="ov" id="ov"><div class="box"><b id="ovt">Password</b>
 <input type="password" id="p1" placeholder="Password"><input type="password" id="p2" placeholder="नयाँ Password" style="display:none">
@@ -111,12 +115,12 @@ function mk(a){return{lvl:a[0],rank:a[1],scale:a[2],grade:a[3],dear:a[4],unif:a[
 function def(){return{m:1,hm:"",v2:1,sal:SALDATA.map(mk),st:[newSt()]}}
 var S=def(),ME={id:"",pw:""};
 var SB="https://vscugfzgkrfulwixtglh.supabase.co",SK="sb_publishable_Y_1F2eMpBQOvGoOa0E7ZuA_a4Dn4csQ";
-var RPC={login:["app_login","p_id","p_pw"],saveData:["app_save","p_id","p_pw","p_data"],changePw:["app_change_pw","p_id","p_pw","p_new"],adminSave:["admin_save","p_apw","p_sid","p_name","p_spw","p_old","p_addr"],adminToggle:["admin_toggle","p_apw","p_sid"],adminDel:["admin_delete","p_apw","p_sid"],adminSal:["admin_set_salary","p_apw","p_data"],adminRep:["admin_report","p_apw"],adminPw:["admin_change_pw","p_old","p_new"],adminForgot:["admin_reset_pw","p_phone","p_code","p_new"],adminApply:["admin_apply_salary","p_apw"]};
+var RPC={login:["app_login","p_id","p_pw"],saveData:["app_save","p_id","p_pw","p_data"],changePw:["app_change_pw","p_id","p_pw","p_new"],adminSave:["admin_save","p_apw","p_sid","p_name","p_spw","p_old","p_addr"],adminToggle:["admin_toggle","p_apw","p_sid"],adminDel:["admin_delete","p_apw","p_sid"],adminSal:["admin_set_salary","p_apw","p_data"],adminRep:["admin_report","p_apw"],adminPw:["admin_change_pw","p_old","p_new"],adminForgot:["admin_reset_pw","p_phone","p_code","p_new"],adminApply:["admin_apply_salary","p_apw"],adminVerify:["admin_verify","p_phone","p_code"]};
 function run(fn,args,cb){var d=RPC[fn],b={};for(var i=1;i<d.length;i++)b[d[i]]=args[i-1];
 fetch(SB+"/rest/v1/rpc/"+d[0],{method:"POST",headers:{"apikey":SK,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(j&&j.message&&!("ok" in j))throw new Error(j.message);cb(j)}).catch(function(e){toast("⚠ त्रुटि: "+e.message)})}
 var svT,dirty=false;
 function save(){if(!ME.id||ME.role=="admin")return;dirty=true;clearTimeout(svT);svT=setTimeout(doSave,1500)}
-function doSave(){if(!ME.id||!dirty)return;dirty=false;run("saveData",[ME.id,ME.pw,JSON.stringify(S)],function(x){toast(x&&x.ok?"✔ Saved Successfully!":"⚠ Save failed — please login again")})}
+function doSave(show){if(!ME.id||!dirty)return;dirty=false;run("saveData",[ME.id,ME.pw,JSON.stringify(S)],function(x){if(!x||!x.ok)toast("⚠ Save failed — please login again");else if(show===true)toast("✔ Saved Successfully!")})}
 function n(v){v=parseFloat(v);return isNaN(v)?0:v}
 function f(v){v=Math.round(v*100)/100;return v%1?v.toFixed(2):String(v)}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
@@ -252,14 +256,19 @@ function cpOpen(a){cpAdm=a;$("cp").className="ov show";$("c0").value=$("c1").val
 $("cpx").onclick=function(){$("cp").className="ov"};$("apb").onclick=function(){cpOpen(true)};
 $("cpok").onclick=function(){var o=rd($("c0").value),a=rd($("c1").value),b=rd($("c2").value),m=$("cpm");
 if(!o||!a||!b){m.textContent="Please fill all fields";return}if(a.length<4){m.textContent="New password must be at least 4 characters";return}if(a!==b){m.textContent="New passwords do not match";return}
-function done(x){if(x&&x.ok){ME.pw=a;$("cp").className="ov";toast("Password changed successfully!")}else m.textContent=(x&&x.msg)||"Current password is incorrect"}
-if(cpAdm)run("adminPw",[o,a],done);else run("changePw",[ME.id,o,a],done)};
+function done(x){if(x&&x.ok){$("cp").className="ov";doLogout();popup("Password changed successfully! Please log in with your new password.")}else m.textContent=(x&&x.msg)||"Current password is incorrect"}
+clearTimeout(svT);if(cpAdm)run("adminPw",[o,a],done);else if(dirty){dirty=false;run("saveData",[ME.id,ME.pw,JSON.stringify(S)],function(){run("changePw",[ME.id,o,a],done)})}else run("changePw",[ME.id,o,a],done)};
 /* forgot password */
-$("fgt").onclick=function(e){e.preventDefault();$("fp").className="ov show";["f0","f1","f2","f3"].forEach(function(i){$(i).value=""});$("fpm").textContent=""};
+function fpReset(){$("fpn").style.display="none";$("fpv").style.display="";$("fpm").textContent=""}
+$("fgt").onclick=function(e){e.preventDefault();["f0","f1","f2","f3"].forEach(function(i){$(i).value=""});fpReset();$("fp").className="ov show"};
 $("fpx").onclick=function(){$("fp").className="ov"};
+$("f0").oninput=$("f3").oninput=fpReset;
+$("fpv").onclick=function(){var p=rd($("f0").value.trim()),c=rd($("f3").value.trim()),m=$("fpm");
+ if(!p||!c){m.textContent="Please fill both fields";return}m.textContent="Checking...";
+ run("adminVerify",[p,c],function(x){if(x&&x.ok){m.textContent="Verified. Enter your new password.";$("fpv").style.display="none";$("fpn").style.display="flex"}else m.textContent=(x&&x.msg)||"Incorrect mobile number or secret code"})};
 $("fpok").onclick=function(){var a=rd($("f1").value),b=rd($("f2").value),m=$("fpm");
-if(!$("f0").value.trim()||!$("f3").value.trim()||!a||!b){m.textContent="Please fill all fields";return}if(a.length<4){m.textContent="New password must be at least 4 characters";return}if(a!==b){m.textContent="New passwords do not match";return}
-run("adminForgot",[rd($("f0").value.trim()),rd($("f3").value.trim()),a],function(x){if(x&&x.ok){$("fp").className="ov";$("lmsg").textContent="Password changed. Please login."}else m.textContent=(x&&x.msg)||"Failed"})};
+ if(!a||!b){m.textContent="Please fill all fields";return}if(a.length<4){m.textContent="New password must be at least 4 characters";return}if(a!==b){m.textContent="New passwords do not match";return}
+ run("adminForgot",[rd($("f0").value.trim()),rd($("f3").value.trim()),a],function(x){if(x&&x.ok){$("fp").className="ov";doLogout();popup("Password changed successfully! Please log in with your new password.")}else m.textContent=(x&&x.msg)||"Failed"})};
 /* admin: schools */
 function setEn(id,pw,nm,en){var s=SCHL.filter(function(z){return z.id==id})[0];pw=pw||(s&&s.pw);
  var fail=function(){popup("English name was not saved. Enter the school's password and save again.")};if(!pw){fail();return}
@@ -467,7 +476,7 @@ var locks=[1,2,4].map(function(n){var v=document.getElementById('v'+n),w=v.query
  function apply(){var free=on||ME.role=='admin';t.style.display=ME.role=='admin'?'none':'';eb.style.display=on?'none':'';sb.style.display=on?'':'none';
   if(!free)w.querySelectorAll('input,select,textarea,button').forEach(function(x){if(!x.disabled&&!x.closest('.tools,.ysm')){x.disabled=true;x.dataset.lk=1}})}
  function set(x){on=x;w.querySelectorAll('[data-lk]').forEach(function(y){y.disabled=false;delete y.dataset.lk});apply()}
- eb.onclick=function(){set(true)};sb.onclick=function(){dirty=true;clearTimeout(svT);doSave();set(false)};
+ eb.onclick=function(){set(true)};sb.onclick=function(){dirty=true;clearTimeout(svT);doSave(true);set(false)};
  new MutationObserver(apply).observe(w,{childList:true,subtree:true});
  return{n:n,set:set}});
 var show0=show;show=function(v){show0(v);locks.forEach(function(l){l.set(false)});

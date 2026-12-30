@@ -1,2 +1,2 @@
-# talabi-bharpai
-talabi bharpai
+# smart-vidyalaya
+smart vidyalaya

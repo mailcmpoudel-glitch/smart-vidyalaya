@@ -637,4 +637,16 @@ header.no-print .bar button{font-size:14px;padding:7px 14px}
 #modt{top:50px}
 }
 @media screen and (max-width:700px){header.no-print{min-height:0;font-size:20px}header.no-print .bar .brk{display:none}#logoH{height:44px!important}#deflogo{width:44px;height:44px;line-height:44px;font-size:24px}}</style>
+<style>@media screen and (min-width:701px){
+header.no-print{display:flex;flex-wrap:wrap;align-items:center;min-height:0;padding:12px 64px 10px 16px}
+header.no-print>span:not([id]){order:2;display:flex!important;flex-direction:column;line-height:38px!important;white-space:nowrap}
+header.no-print>span small{line-height:38px}
+header.no-print #deflogo,header.no-print #logoH{order:1}
+header.no-print .bar{order:3;flex:1;width:auto;min-width:0;justify-content:center;align-content:center;padding:0;row-gap:4px;column-gap:6px}
+header.no-print .bar button{height:34px;padding:0 11px;margin:0;white-space:nowrap}
+#modt{order:9;position:static;transform:none;flex-basis:100%;text-align:center;line-height:1.6}
+#modt:empty{display:none}
+#pm{top:50%!important;transform:translateY(-50%)}
+}
+@media screen and (min-width:701px) and (max-width:1100px){header.no-print .bar{flex-basis:100%;margin-top:6px}#pm{top:12px!important;transform:none}}</style>
 </body></html>

@@ -3,9 +3,9 @@
 <script>/* Android app only: printing and file downloads. Does nothing in a normal browser. */
 (function(){var A=window.AndroidApp;if(!A)return;
 function hook(w){try{if(w.__app)return;w.__app=1;var d=w.document;
- w.print=function(){var c=d.documentElement.cloneNode(true),f=d.querySelectorAll('input,textarea,select');
+ w.print=function(){w.dispatchEvent(new w.Event('beforeprint'));var c=d.documentElement.cloneNode(true),f=d.querySelectorAll('input,textarea,select');
   c.querySelectorAll('input,textarea,select').forEach(function(x,i){var o=f[i];if(x.tagName==='SELECT'){[].forEach.call(x.options,function(p,j){j===o.selectedIndex?p.setAttribute('selected',''):p.removeAttribute('selected')})}else if(x.tagName==='TEXTAREA')x.textContent=o.value;else{x.setAttribute('value',o.value);if(o.checked)x.setAttribute('checked','')}});
-  A.print(c.outerHTML)};
+  A.print(c.outerHTML);w.setTimeout(function(){w.dispatchEvent(new w.Event('afterprint'))},500)};
  function grab(a){var h=a.href||'';if(!a.hasAttribute('download')||!/^(blob|data):/.test(h))return false;
   w.fetch(h).then(function(r){return r.blob()}).then(function(b){var r=new FileReader();r.onload=function(){A.save(a.getAttribute('download')||'file',String(r.result).split(',').pop())};r.readAsDataURL(b)});return true}
  var P=w.HTMLAnchorElement.prototype,k=P.click,D=P.dispatchEvent;
@@ -240,9 +240,9 @@ $("addr").onclick=function(){S.st.push(newSt());save();rSt()};
 $("delr").onclick=async function(){if(S.st.length>1&&await popup("पछिल्लो पङ्क्ति हटाउने?","confirm")){S.st.pop();save();rSt()}};
 var T0=document.title;function pw(c){var p=(c=="p1"?["pg1"]:c=="p2"?["pg2"]:["pg1","pg2"]).filter(function(i){return $(i).querySelector("table")}).map(function(i){return $(i).innerHTML});landscape(p,document.querySelector("style").textContent)}
 // Every sheet is a fixed A4 landscape page. If the browser insists on portrait paper, the sheet is turned sideways.
-function landscape(pages,css){var w=window.open("","_blank");if(!w){popup("Please allow pop-ups for this site, then press Print again.");return}
-var ua=navigator.userAgent,turn=/Android|iPhone|iPad|iPod|Mobi/i.test(ua)||/^((?!chrome|android).)*safari/i.test(ua); // these print on upright paper
-var x='@page{size:'+(turn?'A4 portrait':'297mm 210mm')+';margin:0.5in}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#000}.lsp{width:271mm;height:183mm;overflow:hidden;position:relative;break-after:page}.lsp:last-child{break-after:auto}.lsin{width:271mm;height:183mm;overflow:hidden}.lsfit{padding:0 2px;box-sizing:border-box}.lsfit .c{margin:0;padding:0;box-shadow:none;overflow:visible}';
+function landscape(pages,css){var old=document.getElementById('lsframe');if(old)old.remove();var fr=document.createElement('iframe');fr.id='lsframe';fr.style.cssText='position:fixed;left:-12000px;top:0;width:1123px;height:794px;border:0';document.body.appendChild(fr);var w=fr.contentWindow;
+var ua=navigator.userAgent,turn=!window.AndroidApp&&(/Android|iPhone|iPad|iPod|Mobi/i.test(ua)||/^((?!chrome|android).)*safari/i.test(ua)); // these print on upright paper
+var x='@page{size:'+(turn?'A4 portrait':window.AndroidApp?'A4 landscape':'297mm 210mm')+';margin:0.5in}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#000}.lsp{width:271mm;height:183mm;overflow:hidden;position:relative;break-after:page}.lsp:last-child{break-after:auto}.lsin{width:271mm;height:183mm;overflow:hidden}.lsfit{padding:0 2px;box-sizing:border-box}.lsfit .c{margin:0;padding:0;box-shadow:none;overflow:visible}';
 if(turn)x+='@media print{.lsp{width:183mm;height:269mm}.lsin{position:absolute;left:183mm;top:0;width:269mm;transform-origin:0 0;transform:rotate(90deg)}}';
 w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>&nbsp;</title><style>'+css.replace(/@media print\s*\{/g,"@media all{")+x+'</style></head><body>'+pages.map(function(h){return'<div class="lsp"><div class="lsin"><div class="lsfit">'+h+'</div></div></div>'}).join("")+'</body></html>');w.document.close();
 setTimeout(function(){w.document.querySelectorAll(".lsin").forEach(function(b){var f=b.firstChild,t=f.querySelector("table.sheet");if(t){var rr=t.tBodies[0].rows,ex=b.clientHeight-f.scrollHeight-12;if(ex>0){var add=ex/Math.max(rr.length,26);[].map.call(rr,function(r){return r.offsetHeight+add}).forEach(function(h,i){rr[i].style.height=h+"px"})}}var k=Math.min(1,b.clientHeight/f.scrollHeight,b.clientWidth/f.scrollWidth);if(k<1)f.style.zoom=k});w.focus();w.print()},700)}

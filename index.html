@@ -802,4 +802,40 @@ hm.firstChild.addEventListener('load',function(){fitHome();fitHome()});
 new MutationObserver(homeNow).observe(document.getElementById('lg'),{attributes:true,attributeFilter:['class']});
 addEventListener('resize',fitHome);document.addEventListener('click',function(){requestAnimationFrame(fitHome)});homeNow();
 })();</script>
+<style>/* computer view: same menu as mobile */
+@media screen and (min-width:701px) and (max-width:900px){
+header.no-print .bar{justify-content:flex-start;margin-left:18px}
+header.no-print .bar .brk{display:none}
+header.no-print .bar>#burger{display:inline-block;order:-2;font-size:20px}
+header.no-print .bar>[data-v='0']{order:-1}
+header.no-print .bar:not(.mo)>button:not(#burger):not([data-v='0']){display:none}
+header.no-print .bar.mo{position:fixed;top:0;bottom:0;left:0;width:300px;flex:none;margin:0;z-index:2;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:10px;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;background:var(--card);box-shadow:4px 0 24px #0006}
+header.no-print .bar.mo>button{order:2;flex:none;height:auto;padding:12px 16px;font-size:16px;text-align:left}
+header.no-print .bar.mo>#burger{order:-2;align-self:flex-start}
+header.no-print .bar.mo>[data-v='0']{order:-1}
+header.no-print .bar.mo~#navshade{display:block;position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.45)}
+}
+@media screen and (min-width:701px) and (max-width:1100px){header.no-print .bar{flex-basis:0;margin-top:0}#pm{top:50%!important;transform:translateY(-50%)!important}}
+#navshade{display:none}</style>
+<script>(function(){var b=document.querySelector('header.no-print .bar');if(!b)return;
+var s=document.createElement('div');s.id='navshade';b.parentNode.append(s);
+function shut(){var x=document.getElementById('burger');if(x&&b.classList.contains('mo'))x.click()}
+s.onclick=shut;addEventListener('keydown',function(e){if(e.key==='Escape')shut()})})();</script>
+<style>/* computer view: tabs always open on the left */
+@media screen and (min-width:901px){
+body:not(.noauth):not(:has(header .bar[style*="none"])){padding-left:230px}
+body:not(.noauth):not(:has(header .bar[style*="none"])) #v5{left:230px}
+body header.no-print .bar{position:fixed;left:0;top:0;bottom:0;width:230px;margin:0;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:4px;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 8px 14px 0;background:var(--card);border-right:1px solid var(--bd)}
+header.no-print .bar>#burger,header.no-print .bar .brk{display:none}
+header.no-print .bar>button:not(#burger){flex:none;height:auto;margin:0;padding:11px 14px;text-align:left;white-space:normal;font-size:14px;line-height:1.5;background:transparent;border:0;border-radius:0 8px 8px 0;color:var(--fg)}
+header.no-print .bar>button:not(#burger):hover{background:var(--hd)}
+header.no-print .bar>button.on:not(#burger){background:var(--hd)!important;color:var(--fg)!important;box-shadow:inset -4px 0 0 #5b4fc4}
+header.no-print .bar>[data-v="4"]::before{content:"🏫 "}
+header.no-print .bar>[data-v="1"]::before{content:"💰 "}
+header.no-print .bar>[data-v="2"]::before{content:"👥 "}
+header.no-print .bar>[data-v="3"]::before{content:"📄 "}
+header.no-print .bar>#atn::before{content:"🗓️ "}
+body #hm{margin-left:0;margin-right:0}
+body #hm img{flex:0 1 auto;min-width:0;object-fit:cover}
+}</style>
 </body></html>
